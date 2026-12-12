@@ -9,16 +9,20 @@ const { titel = 'Hinweis' } = Astro.props;
 ---
 
 <aside class="hinweis">
-	<strong>{titel}</strong>
+	<p class="typeline">{titel}</p>
 	<slot />
 </aside>
 <style>
 	.hinweis {
-		margin: 1.5em 0;
-		padding: 0.75em 1em;
-		border-left: 4px solid var(--accent);
-		border-radius: 4px;
-		background: rgb(var(--gray-light));
+		padding: 0.9em 1.1em;
+		border: 1px solid var(--line);
+		border-left: 5px solid var(--accent);
+		border-radius: 8px;
+		background: var(--surface);
+	}
+	.typeline {
+		margin-bottom: 0.3em;
+		color: var(--accent);
 	}
 	.hinweis :global(p:last-child) {
 		margin-bottom: 0;

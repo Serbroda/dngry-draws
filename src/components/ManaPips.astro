@@ -1,0 +1,31 @@
+---
+import { COLOR_NAMES, type ManaColor } from '../utils/colors';
+
+interface Props {
+	colors: readonly ManaColor[];
+}
+
+const { colors } = Astro.props;
+const label =
+	colors.length > 0 ? `Farben: ${colors.map((c) => COLOR_NAMES[c]).join(', ')}` : 'Farblos';
+const pips = colors.length > 0 ? colors.map((c) => c.toLowerCase()) : ['c'];
+---
+
+<span class="pips" role="img" aria-label={label}>
+	{pips.map((c) => <span class="pip" style={`background: var(--mana-${c})`} />)}
+</span>
+<style>
+	.pips {
+		display: inline-flex;
+		gap: 0.2em;
+		flex: none;
+	}
+	.pip {
+		width: 0.85em;
+		height: 0.85em;
+		border-radius: 50%;
+		box-shadow:
+			inset 0 0 0 1.5px rgb(0 0 0 / 25%),
+			inset 0 -2px 0 rgb(0 0 0 / 15%);
+	}
+</style>

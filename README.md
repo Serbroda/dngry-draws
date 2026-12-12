@@ -1,4 +1,4 @@
-# Magic lernen – Blog
+# dngry draws
 
 Statischer Blog mit [Astro](https://astro.build), Markdown und MDX. Läuft auf GitHub Pages und
 als Docker-Container (nginx).
@@ -22,6 +22,8 @@ Lege eine `.md`- oder `.mdx`-Datei in `src/content/blog/` an. Der Dateiname wird
 title: 'Titel des Beitrags'
 description: 'Ein Satz für Übersicht und RSS.'
 pubDate: 2026-12-12
+category: 'Spielbericht' # optional: Typzeile der Karte, Standard "Beitrag"
+colors: [G, U] # optional: Farbidentität (W, U, B, R, G), leer = farblos
 draft: true # optional: nur im Dev-Server sichtbar
 heroImage: './bild.jpg' # optional
 ---
@@ -41,6 +43,12 @@ Interne Links in Beiträgen am besten relativ schreiben (`../anderer-beitrag/`),
 unter dem Unterpfad von GitHub Pages stimmen.
 
 Titel und Beschreibung der Seite stehen in `src/consts.ts`.
+
+## Suche
+
+Die Suche auf der Blog-Seite nutzt [Pagefind](https://pagefind.app). Der Volltext-Index entsteht
+erst bei `npm run build`; zum Testen also `npm run build && npm run preview`. Im Dev-Server
+filtert das Suchfeld ersatzweise nur nach Titel und Beschreibung.
 
 ## GitHub Pages
 

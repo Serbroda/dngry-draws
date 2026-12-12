@@ -1,10 +1,11 @@
 ---
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
-import Header from '../components/Header.astro';
+import ManaPips from '../components/ManaPips.astro';
+import { SITE_TITLE } from '../consts';
+import { frame, type ManaColor } from '../utils/colors';
+import Base from './Base.astro';
 
 interface Props {
 	title: string;
@@ -13,86 +14,112 @@ interface Props {
 	updatedDate?: Date;
 	heroImage?: ImageMetadata;
 	draft?: boolean;
+	colors?: readonly ManaColor[];
+	category?: string;
+	/** Lesezeit in Minuten; ohne Angabe wird keine angezeigt. */
+	minutes?: number;
+	/** Kennung des Beitrags. Nur Seiten mit Kennung landen im Suchindex. */
+	slug?: string;
 }
 
-const { title, description, pubDate, updatedDate, heroImage, draft } = Astro.props;
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	heroImage,
+	draft,
+	colors = [],
+	category,
+	minutes,
+	slug,
+} = Astro.props;
 ---
 
-<html lang="de">
-	<head>
-		<BaseHead title={title} description={description} image={heroImage} />
-		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
+<Base title={`${title} · ${SITE_TITLE}`} description={description} image={heroImage}>
+	<article
+		class="wrap"
+		style={`--frame: ${frame(colors)}`}
+		data-pagefind-body={slug ? '' : undefined}
+		data-pagefind-meta={slug ? `slug:${slug}` : undefined}
+	>
+		<header class="head">
+			{
+				category && (
+					<p class="typeline">
+						<ManaPips colors={colors} />
+						<span>
+							{category}
+							{draft && ' · Entwurf'}
+						</span>
+					</p>
+				)
 			}
-			.hero-image {
-				width: 100%;
+			<h1>{title}</h1>
+			<p class="lead">{description}</p>
+			{
+				pubDate && (
+					<p class="meta" data-pagefind-ignore>
+						<FormattedDate date={pubDate} />
+						{minutes && <span> · {minutes} min Lesezeit</span>}
+						{updatedDate && (
+							<span>
+								{' '}
+								· aktualisiert am <FormattedDate date={updatedDate} />
+							</span>
+						)}
+					</p>
+				)
 			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
-			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
-			}
-			.draft {
-				color: var(--accent);
-				font-weight: bold;
-			}
-		</style>
-	</head>
-
-	<body>
-		<Header />
-		<main>
-			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
-				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
-							{draft && <div class="draft">Entwurf</div>}
-							{pubDate && <FormattedDate date={pubDate} />}
-							{
-								updatedDate && (
-									<div class="last-updated-on">
-										Zuletzt aktualisiert am <FormattedDate date={updatedDate} />
-									</div>
-								)
-							}
-						</div>
-						<h1>{title}</h1>
-						<hr />
-					</div>
-					<slot />
-				</div>
-			</article>
-		</main>
-		<Footer />
-	</body>
-</html>
+			<div class="rule"></div>
+		</header>
+		{heroImage && <Image class="hero" width={1080} height={540} src={heroImage} alt="" />}
+		<div class="prose">
+			<slot />
+		</div>
+	</article>
+</Base>
+<style>
+	.head {
+		max-width: 68ch;
+		margin: 0 auto 2rem;
+	}
+	.typeline {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin-bottom: 0.8rem;
+	}
+	.typeline :global(.pips) {
+		font-size: 1.2em;
+	}
+	h1 {
+		margin-bottom: 0.3em;
+	}
+	.lead {
+		margin: 0;
+		color: var(--muted);
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-style: italic;
+		line-height: 1.4;
+	}
+	.meta {
+		margin: 0.8rem 0 0;
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+	/* Farbidentität des Beitrags als Trennlinie */
+	.rule {
+		height: 5px;
+		margin-top: 1.5rem;
+		border-radius: 3px;
+		background: var(--frame);
+	}
+	.hero {
+		display: block;
+		margin: 0 auto 2rem;
+		border-radius: 12px;
+		box-shadow: var(--shadow);
+	}
+</style>

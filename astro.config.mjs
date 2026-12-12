@@ -16,6 +16,16 @@ export default defineConfig({
 	integrations: [mdx(), sitemap()],
 	fonts: [
 		{
+			// Überschriften; wird beim Build von Fontsource geladen und mit ausgeliefert
+			provider: fontProviders.fontsource(),
+			name: 'Fraunces',
+			cssVariable: '--font-fraunces',
+			weights: [700, 800],
+			styles: ['normal', 'italic'],
+			subsets: ['latin'],
+			fallbacks: ['Georgia', 'serif'],
+		},
+		{
 			provider: fontProviders.local(),
 			name: 'Atkinson',
 			cssVariable: '--font-atkinson',

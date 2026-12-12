@@ -6,24 +6,30 @@ const today = new Date();
 ---
 
 <footer>
-	&copy; {today.getFullYear()}
-	{SITE_TITLE} · <a href={withBase('/rss.xml')}>RSS</a>
-	<p class="disclaimer">
-		Inoffizieller Fan-Blog. Magic: The Gathering ist eine Marke von Wizards of the Coast.
-	</p>
+	<div class="wrap">
+		<p>
+			&copy; {today.getFullYear()} {SITE_TITLE} · <a href={withBase('/rss.xml')}>RSS</a>
+		</p>
+		<p class="disclaimer">
+			Inoffizieller Fan-Blog. Magic: The Gathering ist eine Marke von Wizards of the Coast.
+		</p>
+	</div>
 </footer>
 <style>
 	footer {
-		padding: 2em 1em 6em 1em;
-		background: linear-gradient(var(--gray-gradient)) no-repeat;
-		color: rgb(var(--gray));
-		text-align: center;
+		padding: 1.5rem 0 2.5rem;
+		border-top: 1px solid var(--line);
+		color: var(--muted);
+		font-size: 0.85rem;
 	}
-	footer a {
-		color: rgb(var(--gray));
+	p {
+		margin: 0;
+	}
+	a {
+		color: inherit;
 	}
 	.disclaimer {
-		margin: 0.5em 0 0;
-		font-size: 0.8em;
+		margin-top: 0.25rem;
+		font-size: 0.9em;
 	}
 </style>

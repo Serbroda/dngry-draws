@@ -1,15 +1,18 @@
 ---
 import { SITE_TITLE } from '../consts';
+import { MANA_COLORS } from '../utils/colors';
 import { withBase } from '../utils/url';
 import HeaderLink from './HeaderLink.astro';
+import ManaPips from './ManaPips.astro';
 ---
 
 <header>
-	<nav>
-		<h2>
-			<a href={withBase('/')}>{SITE_TITLE}</a>
-		</h2>
-		<div class="internal-links">
+	<nav class="wrap">
+		<a class="brand" href={withBase('/')}>
+			<ManaPips colors={MANA_COLORS} />
+			<span>{SITE_TITLE}</span>
+		</a>
+		<div class="links">
 			<HeaderLink href="/">Start</HeaderLink>
 			<HeaderLink href="/blog/">Blog</HeaderLink>
 			<HeaderLink href="/about/">Über</HeaderLink>
@@ -18,33 +21,31 @@ import HeaderLink from './HeaderLink.astro';
 </header>
 <style>
 	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
-	h2 {
-		margin: 0;
-		font-size: 1em;
-	}
-
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
+		border-bottom: 1px solid var(--line);
 	}
 	nav {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
 		justify-content: space-between;
+		gap: 0.25rem 1.5rem;
+		padding: 0.9rem 0;
 	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
+	.brand {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		color: var(--ink);
+		font-family: var(--font-display);
+		font-size: 1.25rem;
+		font-weight: 800;
 		text-decoration: none;
 	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
+	.brand :global(.pips) {
+		font-size: 0.7em;
+	}
+	.links {
+		display: flex;
+		gap: 1.25rem;
 	}
 </style>

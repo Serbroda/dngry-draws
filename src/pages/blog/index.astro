@@ -1,82 +1,148 @@
 ---
-import { Image } from 'astro:assets';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
+import PostCard from '../../components/PostCard.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import Base from '../../layouts/Base.astro';
 import { getPosts } from '../../utils/posts';
-import { withBase } from '../../utils/url';
 
 const posts = await getPosts();
 ---
 
-<!doctype html>
-<html lang="de">
-	<head>
-		<BaseHead title={`Blog · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
-		<style>
-			ul {
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				margin-bottom: 2rem;
-			}
-			ul li a {
-				display: block;
-				text-decoration: none;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1.2;
-			}
-			.date,
-			.description {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			.draft {
-				color: var(--accent);
-			}
-			ul li a:hover .title {
-				color: var(--accent);
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
+<Base title={`Blog · ${SITE_TITLE}`} description={SITE_DESCRIPTION}>
+	<div class="wrap">
+		<div class="section-title">
 			<h1>Blog</h1>
-			<section>
-				{posts.length === 0 && <p>Noch keine Beiträge.</p>}
-				<ul>
-					{
-						posts.map((post) => (
-							<li>
-								<a href={withBase(`/blog/${post.id}/`)}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
-									)}
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
-										{post.data.draft && <span class="draft"> · Entwurf</span>}
-									</p>
-									<h4 class="title">{post.data.title}</h4>
-									<p class="description">{post.data.description}</p>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</section>
-		</main>
-		<Footer />
-	</body>
-</html>
+			<span class="typeline" id="anzahl" data-total={posts.length}>
+				{`${posts.length} ${posts.length === 1 ? 'Beitrag' : 'Beiträge'}`}
+			</span>
+		</div>
+		{
+			posts.length === 0 ? (
+				<p>Noch keine Beiträge.</p>
+			) : (
+				<search>
+					<label class="typeline" for="suche">
+						Suche
+					</label>
+					<input
+						id="suche"
+						type="search"
+						placeholder="Beiträge durchsuchen …"
+						autocomplete="off"
+						spellcheck="false"
+					/>
+				</search>
+			)
+		}
+		<p id="keine-treffer" hidden>Keine Treffer.</p>
+		<ul class="card-grid" id="beitraege">
+			{
+				posts.map((post) => (
+					<li data-slug={post.id}>
+						<PostCard post={post} />
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</Base>
+<style>
+	h1 {
+		margin: 0;
+	}
+	search {
+		display: block;
+		margin-bottom: 1.75rem;
+	}
+	label {
+		display: block;
+		margin-bottom: 0.4rem;
+	}
+	input {
+		width: min(100%, 28rem);
+		padding: 0.6rem 0.9rem;
+		border: 2px solid var(--line);
+		border-radius: 10px;
+		background: var(--surface);
+		color: var(--ink);
+		font: inherit;
+	}
+	input:focus-visible {
+		border-color: var(--accent);
+		outline: none;
+	}
+</style>
+<script>
+	// Volltextsuche über Pagefind. Der Index entsteht erst beim Build; fehlt er
+	// (Dev-Server), wird ersatzweise nach Titel und Beschreibung gefiltert.
+	type Hit = { slug: string; excerpt?: string };
+
+	const input = document.querySelector<HTMLInputElement>('#suche');
+	const count = document.querySelector<HTMLElement>('#anzahl');
+	const empty = document.querySelector<HTMLElement>('#keine-treffer');
+	const items = [...document.querySelectorAll<HTMLLIElement>('#beitraege > li')];
+	const original = new Map(items.map((li) => [li, li.querySelector('.text')?.innerHTML ?? '']));
+
+	let pagefind: any;
+	let latest = 0;
+
+	async function loadPagefind() {
+		if (pagefind === undefined) {
+			const url = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/pagefind/pagefind.js`;
+			pagefind = await import(/* @vite-ignore */ url).catch(() => null);
+		}
+		return pagefind;
+	}
+
+	async function find(query: string): Promise<Hit[]> {
+		const pf = await loadPagefind();
+		if (pf) {
+			const { results } = await pf.search(query);
+			const data = await Promise.all(results.map((r: any) => r.data()));
+			return data.map((d: any) => ({ slug: d.meta.slug, excerpt: d.excerpt }));
+		}
+		const needle = query.toLowerCase();
+		return items
+			.filter((li) => li.textContent?.toLowerCase().includes(needle))
+			.map((li) => ({ slug: li.dataset.slug ?? '' }));
+	}
+
+	function label(n: number) {
+		return `${n} ${n === 1 ? 'Beitrag' : 'Beiträge'}`;
+	}
+
+	function show(hits: Hit[] | null) {
+		for (const li of items) {
+			const rank = hits ? hits.findIndex((h) => h.slug === li.dataset.slug) : 0;
+			const text = li.querySelector('.text');
+			li.hidden = rank < 0;
+			li.style.order = hits ? String(rank) : '';
+			// Bei einem Treffer zeigt die Karte den Textausschnitt statt der Beschreibung.
+			if (text) text.innerHTML = (hits && hits[rank]?.excerpt) || original.get(li) || '';
+		}
+		const visible = items.filter((li) => !li.hidden).length;
+		if (empty) empty.hidden = visible > 0;
+		if (count) count.textContent = hits ? `${visible} Treffer` : label(items.length);
+	}
+
+	async function run() {
+		const query = input?.value.trim() ?? '';
+		const id = ++latest;
+		const hits = query ? await find(query) : null;
+		// Eine neuere Eingabe hat diese Suche überholt.
+		if (id === latest) show(hits);
+	}
+
+	if (input) {
+		let timer: ReturnType<typeof setTimeout>;
+		input.addEventListener('input', () => {
+			clearTimeout(timer);
+			timer = setTimeout(run, 150);
+		});
+		// Suche über die Adresse vorbelegen: /blog/?q=commander
+		const preset = new URLSearchParams(location.search).get('q');
+		if (preset) {
+			input.value = preset;
+			run();
+		}
+	}
+</script>
