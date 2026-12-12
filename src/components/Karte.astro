@@ -1,0 +1,20 @@
+---
+// Verlinkt einen Kartennamen auf Scryfall. Nutzung in MDX:
+//   import Karte from '../../components/Karte.astro';
+//   <Karte name="Sol Ring" />
+interface Props {
+	/** Englischer Kartenname, exakt wie auf der Karte. */
+	name: string;
+}
+
+const { name } = Astro.props;
+const url = `https://scryfall.com/search?q=${encodeURIComponent(`!"${name}"`)}`;
+---
+
+<a class="karte" href={url} target="_blank" rel="noopener">{name}</a>
+<style>
+	.karte {
+		font-weight: bold;
+		text-decoration-style: dotted;
+	}
+</style>

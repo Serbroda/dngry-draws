@@ -1,0 +1,29 @@
+---
+import { SITE_TITLE } from '../consts';
+import { withBase } from '../utils/url';
+
+const today = new Date();
+---
+
+<footer>
+	&copy; {today.getFullYear()}
+	{SITE_TITLE} · <a href={withBase('/rss.xml')}>RSS</a>
+	<p class="disclaimer">
+		Inoffizieller Fan-Blog. Magic: The Gathering ist eine Marke von Wizards of the Coast.
+	</p>
+</footer>
+<style>
+	footer {
+		padding: 2em 1em 6em 1em;
+		background: linear-gradient(var(--gray-gradient)) no-repeat;
+		color: rgb(var(--gray));
+		text-align: center;
+	}
+	footer a {
+		color: rgb(var(--gray));
+	}
+	.disclaimer {
+		margin: 0.5em 0 0;
+		font-size: 0.8em;
+	}
+</style>

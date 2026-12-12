@@ -1,0 +1,26 @@
+---
+// Hervorgehobener Kasten für MDX-Beiträge:
+//   <Hinweis titel="Gelernt">Text …</Hinweis>
+interface Props {
+	titel?: string;
+}
+
+const { titel = 'Hinweis' } = Astro.props;
+---
+
+<aside class="hinweis">
+	<strong>{titel}</strong>
+	<slot />
+</aside>
+<style>
+	.hinweis {
+		margin: 1.5em 0;
+		padding: 0.75em 1em;
+		border-left: 4px solid var(--accent);
+		border-radius: 4px;
+		background: rgb(var(--gray-light));
+	}
+	.hinweis :global(p:last-child) {
+		margin-bottom: 0;
+	}
+</style>
