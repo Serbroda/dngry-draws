@@ -14,8 +14,14 @@ npm run preview  # zeigt den Build lokal an
 
 ## Beiträge schreiben
 
-Lege eine `.md`- oder `.mdx`-Datei in `src/content/blog/` an. Der Dateiname wird zur URL
-(`mein-beitrag.mdx` → `/blog/mein-beitrag/`).
+Lege eine `.md`- oder `.mdx`-Datei in `src/content/blog/` an und stelle dem Dateinamen das Datum
+voran, damit der Ordner chronologisch sortiert ist. Das Datum erscheint nicht in der URL
+(`2026-12-12-mein-beitrag.mdx` → `/blog/mein-beitrag/`). Die Reihenfolge auf der Seite bestimmt
+weiterhin `pubDate` im Frontmatter.
+
+Haben zwei Beiträge hinter dem Datum denselben Namen, bekämen sie dieselbe URL. Setze dann bei
+einem von beiden `keepDateInUrl: true` ins Frontmatter; seine URL behält das Datum
+(`/blog/2026-12-12-mein-beitrag/`).
 
 ```mdx
 ---
@@ -25,6 +31,7 @@ pubDate: 2026-12-12
 category: 'Spielbericht' # optional: Typzeile der Karte, Standard "Beitrag"
 colors: [G, U] # optional: Farbidentität (W, U, B, R, G), leer = farblos
 draft: true # optional: nur im Dev-Server sichtbar
+keepDateInUrl: true # optional: Datum aus dem Dateinamen in der URL behalten
 heroImage: './bild.jpg' # optional
 ---
 
